@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Download, Plus, Save, Search, Trash2, UserRound, Users, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { BookOpen, Download, Plus, Save, Search, Trash2, Upload, UserRound, Users, X } from 'lucide-react';
 import { loadPack, type ContentPack } from '../viewer/data';
-import { ACTION_TYPES, MODIFIERS, blankAbility, blankAction, blankCharacter, fromTemplate, isCharacterShape, readRoster, templates, tidyCharacter, tierFor, toCharacterDocument, validateCharacter, type CharacterDraft, type Template } from './character';
+import { ACTION_TYPES, MODIFIERS, blankAbility, blankAction, blankCharacter, fromFile, fromTemplate, isCharacterShape, readRoster, templates, tidyCharacter, tierFor, toCharacterDocument, validateCharacter, type CharacterDraft, type Template } from './character';
 import '../game/fantasy.css';
 import './campaign.css';
 
 const SAVE_KEY = 'quadrath-adventure.campaign.v1';
-const kindLabel = { scratch: 'From scratch', pc: 'Player character', npc: 'NPC' };
+const kindLabel = { scratch: 'From scratch', pc: 'Player character', npc: 'NPC', file: 'Uploaded file' };
+const MAX_UPLOAD = 1024 * 1024;
 
 function restore(): { roster: CharacterDraft[]; draft: CharacterDraft } {
   try { const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return { roster: readRoster(saved?.roster), draft: isCharacterShape(saved?.draft) ? saved.draft : blankCharacter() }; }
@@ -25,6 +26,7 @@ export function Campaign({ bundleUrl }: { bundleUrl: string }) {
   const [errors, setErrors] = useState<string[]>([]), [notice, setNotice] = useState(''), [confirmDelete, setConfirmDelete] = useState('');
   useEffect(() => { const controller = new AbortController(); loadPack(bundleUrl, controller.signal).then(setPack).catch(e => { if (!controller.signal.aborted) setLoadError(String(e)); }); return () => controller.abort(); }, [bundleUrl]);
   useEffect(() => { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ roster, draft })); } catch { /* The maker works without persistence. */ } }, [roster, draft]);
+  const upload = useRef<HTMLInputElement>(null);
   const all = useMemo(() => pack ? templates(pack) : [], [pack]);
   const matches = all.filter(t => (!kind || t.kind === kind) && (t.name + ' ' + t.collection).toLowerCase().includes(query.trim().toLowerCase()));
   const saved = roster.some(c => c.id === draft.id);
@@ -46,6 +48,19 @@ export function Campaign({ bundleUrl }: { bundleUrl: string }) {
     const doc = toCharacterDocument(tidy), url = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2) + '\n'], { type: 'application/json' }));
     const link = document.createElement('a'); link.href = url; link.download = String(doc.id).replace('character.', '') + '.json'; link.click(); URL.revokeObjectURL(url);
   }
+  async function importJson(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      if (file.size > MAX_UPLOAD) throw new Error(`${file.name} is too large to be a character file.`);
+      let json: unknown;
+      try { json = JSON.parse(await file.text()); } catch { throw new Error(`${file.name} is not valid JSON.`); }
+      const next = fromFile(json, file.name);
+      start(next, `Loaded ${next.name || file.name} from ${file.name}. Add it to your party to keep it in this browser.`);
+      setErrors(validateCharacter(next));
+    } catch (error) { setNotice(''); setErrors([error instanceof Error ? error.message : String(error)]); }
+  }
   function remove(id: string) { setRoster(r => r.filter(c => c.id !== id)); setConfirmDelete(''); if (draft.id === id) start(blankCharacter()); }
 
   return <div className="game-screen campaign-screen"><header className="game-header"><a href="https://forsidia.in/products/quadrath-ttrpg" target="_blank" rel="noreferrer" className="game-logo">Q<span>Quadrath<small>CAMPAIGN</small></span></a><span className="game-edition">LOCAL PLAY / EARLY BUILD</span></header>
@@ -57,7 +72,9 @@ export function Campaign({ bundleUrl }: { bundleUrl: string }) {
           <span className="eyebrow">{saved ? 'EDITING A PARTY MEMBER' : 'A NEW TRAVELLER'}</span><h2>{draft.name.trim() || 'Who walks this road?'}</h2>
           <div className="maker-start" role="group" aria-label="How to begin">
             <button className={draft.source.kind === 'scratch' && !picker ? 'selected' : ''} onClick={() => start({ ...blankCharacter(), id: draft.id })}><Plus size={16} /><span>Start from scratch<small>A blank sheet with sensible defaults</small></span></button>
-            <button className={picker || draft.source.kind !== 'scratch' ? 'selected' : ''} aria-expanded={picker} onClick={() => setPicker(p => !p)}><BookOpen size={16} /><span>Load from Compendium<small>Any player character or NPC fills the whole sheet</small></span></button>
+            <button className={picker || draft.source.kind === 'pc' || draft.source.kind === 'npc' ? 'selected' : ''} aria-expanded={picker} onClick={() => setPicker(p => !p)}><BookOpen size={16} /><span>Load from Compendium<small>Any player character or NPC fills the whole sheet</small></span></button>
+            <button className={draft.source.kind === 'file' && !picker ? 'selected' : ''} onClick={() => upload.current?.click()}><Upload size={16} /><span>Upload JSON<small>Continue a character you downloaded</small></span></button>
+            <input ref={upload} type="file" accept="application/json,.json" hidden onChange={importJson} />
           </div>
           {picker && <section className="template-picker" aria-label="Load a character from the Compendium">
             <div className="picker-bar"><label className="picker-search"><Search size={15} /><span className="sr-only">Search characters</span><input autoFocus type="search" placeholder="Search characters and NPCs…" value={query} onChange={e => setQuery(e.target.value)} /></label>
@@ -107,7 +124,7 @@ export function Campaign({ bundleUrl }: { bundleUrl: string }) {
           </div></fieldset>
 
           {errors.length > 0 && <div className="maker-errors" role="alert"><strong>A few things need attention:</strong><ul>{errors.map(e => <li key={e}>{e}</li>)}</ul></div>}
-          <div className="maker-actions"><button className="maker-primary" onClick={save}><Save size={15} />{saved ? 'Save changes' : 'Add to party'}</button><button onClick={exportJson}><Download size={15} />Export JSON</button>{saved && <button onClick={() => start(blankCharacter())}><Plus size={15} />New character</button>}</div>
+          <div className="maker-actions"><button className="maker-primary" onClick={save}><Save size={15} />{saved ? 'Save changes' : 'Add to party'}</button><button onClick={exportJson}><Download size={15} />Download JSON</button>{saved && <button onClick={() => start(blankCharacter())}><Plus size={15} />New character</button>}</div>
         </article></div>
 
         <aside className="campaign-aside">
@@ -120,7 +137,7 @@ export function Campaign({ bundleUrl }: { bundleUrl: string }) {
             </li>)}</ul>}
             <button className="text-button" onClick={() => start(blankCharacter())}><Plus size={13} />New character</button></div>
         </aside></div>
-      <p className="game-disclaimer">Characters are saved in this browser. Campaign play — sessions, quests, and progression — is being built next. Exported JSON matches the Compendium's character format.</p>
+      <p className="game-disclaimer">Characters are saved in this browser. Download a character as JSON to keep it offline or move it to another device, then upload it to carry on. Campaign play — sessions, quests, and progression — is being built next.</p>
       <a className="powered-link" href="https://forsidia.in" target="_blank" rel="noreferrer">Powered by Forsidia ↗</a>
     </main></div>;
 }

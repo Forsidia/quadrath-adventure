@@ -9,7 +9,7 @@ const DAMAGE_ROLL = /^(?:0|[1-9][0-9]*d6)(?: \+ (?:INT|intelligence|[0-9]+))?$/;
 export interface CharacterAction { name: string; action_type: string; attack_bonus: number | null; damage_roll: string; damage_type: string; effect: string }
 export interface CharacterAbility { name: string; action_type: string; effect: string }
 export interface CharacterDraft {
-  id: string; source: { kind: 'scratch' | 'pc' | 'npc'; ref: string; name: string };
+  id: string; source: { kind: 'scratch' | 'pc' | 'npc' | 'file'; ref: string; name: string };
   name: string; description: string; level: number; hp: number; ac: number; modifiers: Record<Modifier, number>;
   actions: CharacterAction[]; abilities: CharacterAbility[]; traits: string[]; equipment: string[]; backstory: string;
 }
@@ -52,6 +52,16 @@ export function fromTemplate(template: Template): CharacterDraft {
     abilities: objects(data.abilities).map(a => ({ name: text(a.name), action_type: text(a.action_type) || 'passive', effect: text(a.effect) })),
     traits: strings(data.traits), equipment: strings(data.equipment), backstory: text(data.backstory),
   };
+}
+
+/** Read a downloaded character back in: the Compendium character format, or an NPC stat block. */
+export function fromFile(json: unknown, fileName: string): CharacterDraft {
+  if (!json || typeof json !== 'object' || Array.isArray(json)) throw new Error(`${fileName} is not a character file.`);
+  const data = json as Entity, isObject = (v: Value | undefined) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const kind = data.type === 'character' && isObject(data.sheet) ? 'pc' : typeof data.hp === 'number' && isObject(data.bonuses) ? 'npc' : null;
+  if (!kind) throw new Error(`${fileName} is not a Quadrath character. Use a JSON file downloaded from the character maker.`);
+  const name = text(data.title) || text(data.name);
+  return { ...fromTemplate({ kind, id: text(data.id), name, collection: '', hp: 0, ac: 0, data }), name, source: { kind: 'file', ref: text(data.based_on), name: fileName } };
 }
 
 export function validateCharacter(c: CharacterDraft): string[] {
@@ -103,7 +113,7 @@ export function isCharacterShape(c: unknown): c is CharacterDraft {
   if (!c || typeof c !== 'object') return false;
   const d = c as CharacterDraft;
   return typeof d.id === 'string' && typeof d.name === 'string' && typeof d.description === 'string' && typeof d.backstory === 'string'
-    && !!d.source && typeof d.source === 'object' && ['scratch', 'pc', 'npc'].includes(d.source.kind) && !!d.modifiers && typeof d.modifiers === 'object'
+    && !!d.source && typeof d.source === 'object' && ['scratch', 'pc', 'npc', 'file'].includes(d.source.kind) && !!d.modifiers && typeof d.modifiers === 'object'
     && [d.actions, d.abilities, d.traits, d.equipment].every(Array.isArray);
 }
 

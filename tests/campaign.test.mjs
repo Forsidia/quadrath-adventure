@@ -6,7 +6,7 @@ import {validateBundle} from '../scripts/bundle-format.mjs';
 
 const source=await readFile(new URL('../src/campaign/character.ts',import.meta.url),'utf8');
 const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext}}).outputText;
-const {blankCharacter,fromTemplate,validateCharacter,toCharacterDocument,readRoster,tidyCharacter,tierFor}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
+const {blankCharacter,fromFile,fromTemplate,validateCharacter,toCharacterDocument,readRoster,tidyCharacter,tierFor}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
 const bundle=validateBundle(JSON.parse(await readFile(new URL('../public/bundles/quadrath.bundle.json',import.meta.url),'utf8')));
 const doc=id=>bundle.documents.find(e=>e.data.id===id).data;
 const npc=id=>bundle.documents.flatMap(e=>e.data.npcs||[]).find(n=>n.id===id);
@@ -50,4 +50,22 @@ test('a saved roster drops malformed entries',()=>{
   const good={...blankCharacter(),name:'Wren',actions:[]};
   assert.deepEqual(readRoster([good,{name:'x'},null,{...good,id:'y',name:''}]).map(c=>c.name),['Wren']);
   assert.deepEqual(readRoster('nope'),[]);
+});
+test('a downloaded character uploads back unchanged',()=>{
+  const strip=c=>{const {id,source,...rest}=c;return rest;};
+  for(const t of [{kind:'pc',data:doc('character.sample.merchant')},{kind:'npc',data:npc('npc.guard-captain')}]){
+    const original=tidyCharacter({...fromTemplate({...t,id:t.data.id,name:t.data.title||t.data.name}),name:'Wren',traits:['Quick'],equipment:['Rope']});
+    const file=JSON.parse(JSON.stringify(toCharacterDocument(original)));
+    const restored=fromFile(file,'wren.json');
+    assert.deepEqual(strip(restored),strip(original));
+    assert.equal(restored.source.kind,'file');assert.equal(restored.source.ref,t.data.id);
+    assert.notEqual(restored.id,original.id);
+  }
+});
+test('an NPC stat block can be uploaded directly',()=>{
+  const c=fromFile(npc('npc.guard-sergeant'),'halven.json');
+  assert.equal(c.name,'Halven, Guard Sergeant');assert.equal(c.level,8);assert.equal(c.hp,32);
+});
+test('files that are not characters are rejected',()=>{
+  for(const bad of [null,[],'text',{type:'spell-catalog'},{type:'character'},{hp:3}])assert.throws(()=>fromFile(bad,'x.json'),/x.json/);
 });

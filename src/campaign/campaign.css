@@ -2,7 +2,7 @@
 .campaign-screen .campaign-layout{grid-template-columns:minmax(0,1fr) 290px;align-items:start}
 .campaign-screen .maker h2{margin-bottom:22px;overflow-wrap:anywhere}
 
-.maker-start{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.maker-start{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}
 .maker-start>button{display:flex;gap:11px;align-items:flex-start;text-align:left;padding:14px 15px;border:1px solid #a8884c55;border-radius:2px;background:#fff8e626;color:#6d4f2b;font:15px/1.4 Georgia,serif;transition:background .15s,border-color .15s}
 .maker-start>button svg{flex-shrink:0;margin-top:2px;color:#9b7a44}
 .maker-start>button small{display:block;font:11px/1.5 system-ui,sans-serif;color:#8e7553;margin-top:3px}
