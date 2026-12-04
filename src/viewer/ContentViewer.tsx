@@ -24,12 +24,13 @@ const compact = (value: Value | undefined): string => {
 };
 
 function RecordStats({ data }: { data: Entity }) {
-  const sheet = data.sheet ? asObject(data.sheet) : data;
+  const unassignedSheet = typeof data.mechanics_status === 'string' && data.mechanics_status.startsWith('Ability modifiers remain unassigned');
+  const sheet = data.sheet && !unassignedSheet ? asObject(data.sheet) : unassignedSheet ? {} : data;
   const damage = asObject(data.damage), healing = asObject(data.healing), enchantment = asObject(data.enchantment), resolution = asObject(data.resolution);
   const bonus = typeof data.attack_bonus === 'number' ? data.attack_bonus : undefined;
   const total = bonus === undefined ? undefined : bonus + Number(enchantment.attack_bonus || 0);
   const stats = [
-    ['Hit points', sheet.hp], ['Armor class', sheet.ac],
+    ['Hit points', sheet.hp], ['Armor class', sheet.ac], ['Speed', data.speed],
     ['Attack bonus', total === undefined ? undefined : signed(total)],
     ['Damage', damage.roll && damage.roll !== '0' ? damage.roll : undefined],
     ['Damage type', damage.roll && damage.roll !== '0' ? damage.type : undefined],
@@ -72,8 +73,9 @@ function Detail({ entry, records, select, back }: { entry: RecordEntry; records:
     <div className="detail-toolbar"><button className="text-button mobile-back" onClick={back}><ArrowLeft size={16} />All records</button><span className="eyebrow">FIELD REFERENCE</span><div className="detail-actions"><button className="icon-button" aria-label="Copy record link" title="Copy record link" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />}</button><a className="icon-button" aria-label="Download record JSON" title="Download record JSON" href={jsonUrl} download={(entry.id || 'record') + '.json'}><FileJson size={16} /></a></div></div>
     <div className="detail-heading"><span className="badge">{entry.category}</span>{entry.data.action_type && <span className="badge">{label(String(entry.data.action_type))}</span>}<h2>{entry.name}</h2></div>
     <RecordStats data={entry.data} />
-    {Object.keys(modifiers).length > 0 && <div className="modifier-strip">{Object.entries(modifiers).map(([key, value]) => <div key={key}><span>{key.slice(0, 3).toUpperCase()}</span><strong>{signed(Number(value))}</strong></div>)}</div>}
+    {!String(entry.data.mechanics_status || '').startsWith('Ability modifiers remain unassigned') && Object.keys(modifiers).length > 0 && <div className="modifier-strip">{Object.entries(modifiers).map(([key, value]) => <div key={key}><span>{key.slice(0, 3).toUpperCase()}</span><strong>{signed(Number(value))}</strong></div>)}</div>}
     {(entry.data.description || entry.data.summary) && <p className="description">{plain(entry.data.description || entry.data.summary)}</p>}
+    {typeof entry.data.story_page === 'string' && <a className="leader-story-link" href={entry.data.story_page}>Read the Leader’s field record <ArrowUpRight size={14} /></a>}
     {entry.data.backstory && <section className="backstory"><h3>Backstory</h3><p>{plain(entry.data.backstory)}</p></section>}
     {Object.entries(entry.data).filter(([key]) => !hidden.has(key) && !(key === 'effect' && asObject(entry.data.enchantment).effect === entry.data.effect)).map(([key, value]) => key === 'reference_sections' ? <details key={key}><summary>Full reference text</summary><ValueView value={value} records={records} select={select} /></details> : <section className="detail-section" key={key}><h3>{label(key)}</h3>{(key === 'actions' || key === 'abilities') && Array.isArray(value) ? <div className="action-list">{value.map((item, i) => { const action = asObject(item); return <div className="action-summary" key={i}><div><strong>{String(action.name || 'Action')}</strong><small>{String(action.action_type || 'passive')}</small></div>{quickStats(action) && <p className="action-stats">{quickStats(action)}</p>}{action.effect && <p>{String(action.effect)}</p>}{action.spell_ref && <ValueView value={action.spell_ref} field="spell_ref" records={records} select={select} />}{action.weapon_ref && <ValueView value={action.weapon_ref} field="weapon_ref" records={records} select={select} />}{action.repeat && <p>{String(action.repeat)} attacks</p>}{Number(action.equipment_attack_adjustment) !== 0 && action.equipment_attack_adjustment !== undefined && <p>Equipped adjustment {signed(Number(action.equipment_attack_adjustment))}</p>}</div>; })}</div> : <ValueView value={value} records={records} select={select} />}</section>)}
     <details><summary>Record information</summary><p className="record-id">{entry.id || entry.collection}</p>{entry.data.resolution && <ValueView value={entry.data.resolution} records={records} select={select} />}{entry.data.mechanics_status && <p className="prose">{String(entry.data.mechanics_status)}</p>}{entry.data.backstory_status && <p className="prose">{String(entry.data.backstory_status)}</p>}</details>

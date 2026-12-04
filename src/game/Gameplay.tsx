@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, Compass, Dice5, RotateCcw, ScrollText } from 'lucide-react';
 import { loadPack, type ContentPack, type Entity } from '../viewer/data';
 import { characters, choices, drawEncounter, encounterTable, locations, newGame, resolveChoice, type GameState } from './engine';
+import './game.css';
 import './fantasy.css';
 
 const SAVE_KEY='quadrath-adventure.random.v1';

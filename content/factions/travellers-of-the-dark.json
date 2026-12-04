@@ -46,10 +46,10 @@
     {
       "id": "leader",
       "role": "Founder, leader, master magician, central mystery",
-      "visual": "Featureless human mask—normally black, with white and red variants—prescription glasses, black hooded robe",
+      "visual": "Dark hooded cloak, prescription glasses, and a white mask covering only the mouth (similar to an N95 mask). The magical cloak serves as armor.",
       "first_impression": "Almost impossible to read",
       "reality": "Still almost impossible to read",
-      "profile": "Mastered nearly every form of magic to roughly Master level but lacks Apex magic. An ancient curse gave him knowledge at a cost, including the ailment responsible for his eyesight. His relationship with TrueDark is deliberately unclear.",
+      "profile": "Has mastered nearly every form of magic to roughly Master level, with special mastery over water. An ancient curse gave him knowledge at a cost, including the ailment responsible for his eyesight. His relationship with TrueDark is deliberately unclear.",
       "theme": "Knowledge at a cost.",
       "questions": [
         "What did the curse give and take?",
@@ -59,7 +59,19 @@
         "What does he know about TrueDark?",
         "How much of the eldritch storm did he forget?"
       ],
-      "npc_ref": "npc.traveller-leader"
+      "npc_ref": "npc.traveller-leader",
+      "poison_immunity": "The white mouth mask protects against poison and acid; removing it causes the Leader to take damage.",
+      "defenses": "The magical cloak sets AC to 12, grants immunity to slashing, and grants resistance to piercing and bludgeoning.",
+      "abilities": [
+        "Can vanish in darkness unless he chooses to be seen; direct light can reveal him, and only the exceptionally perceptive can sense him in total darkness.",
+        "Wields Bladiks, a sword enchantment that controls nearby liquids and adds to slashing attacks (+6 to hit, 4d6 slashing); sufficiently skilled cult members can wield it too.",
+        "Has high mastery of water and fire, and medium mastery of lightning."
+      ],
+      "elemental_mastery": {
+        "water": "high",
+        "fire": "high",
+        "lightning": "medium"
+      }
     }
   ],
   "dynamic": "The Old Man looks like he knows everything but does not. The Wolf looks like a monster but is a scholar. The Leader knows far too much and refuses to explain it.",
@@ -91,7 +103,7 @@
         },
         {
           "heading": "The Cult Leader",
-          "text": "**Role:** Founder/leader; master magician; central mystery  \n**Visual:** Featureless human mask—normally black, with white and red variants—prescription glasses, black hooded robe  \n**First impression:** Almost impossible to read  \n**Reality:** Still almost impossible to read\n\nThe Leader possesses enormous magical breadth, having mastered nearly every form of magic to roughly Master level while lacking Apex magic. In Quadrath, Master corresponds to levels 10–15, while Apex magic is specifically associated with Legendary levels 15–20, so that distinction fits the existing progression. (Character Levels, Magic System)\n\nAn ancient curse gave him extraordinary magical knowledge at a cost, including the ailment responsible for his eyesight. The other members subsequently acquired a related condition through becoming cult members. His relationship with TrueDark is deliberately unclear. TrueDark is an actual elemental magical force in Quadrath, associated with corrosive energy, secrecy and decay, rather than merely a synonym for generic evil magic. (Magic System) His occasional necromancy therefore shouldn't automatically explain what that relationship is.\n\nHis defining theme is knowledge at a cost.\n\n**Worldbuilding questions:** What exactly did the curse give and take? Why did he create the cult? Why transform other people? What does each mask signify? What does he know about TrueDark? Does TrueDark know him? And crucially: how much of the eldritch storm did he actually forget?"
+          "text": "**Role:** Founder/leader; master magician; central mystery  \n**Visual:** Dark hooded cloak that leaves most of his face in shadow, prescription glasses, and a white mask covering only the mouth (similar to an N95 mask).  \n**First impression:** Almost impossible to read  \n**Reality:** Still almost impossible to read\n\nThe Leader has mastered nearly every form of magic, with high mastery of water and fire, and medium mastery of lightning. His magical cloak serves as armor: AC 12, immunity to slashing, and resistance to piercing and bludgeoning. His white mouth mask grants immunity to poison and acid; removing it causes damage.\n\nBladiks is a sword enchantment that lets a skilled wielder control nearby liquids and strike for +6 to hit and 4d6 slashing damage. Other cult members with sufficient skill can wield it. In darkness or partial darkness, no one can see the Leader unless he chooses to be seen. Direct light can reveal him; in total darkness, only the exceptionally perceptive can sense him.\n\nAn ancient curse gave him extraordinary magical knowledge at a cost, including the ailment responsible for his eyesight. The other members subsequently acquired a related condition through becoming cult members. His relationship with TrueDark is deliberately unclear. TrueDark is an actual elemental magical force in Quadrath, associated with corrosive energy, secrecy and decay, rather than merely a synonym for generic evil magic. (Magic System) His occasional necromancy therefore shouldn't automatically explain what that relationship is.\n\nHis defining theme is knowledge at a cost.\n\n**Worldbuilding questions:** What exactly did the curse give and take? Why did he create the cult? Why transform other people? What does each mask signify? What does he know about TrueDark? Does TrueDark know him? And crucially: how much of the eldritch storm did he actually forget?"
         },
         {
           "heading": "The trio's core dynamic",

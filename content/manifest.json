@@ -30,6 +30,10 @@
       "type": "character"
     },
     {
+      "path": "characters/travellers-leader.json",
+      "type": "character"
+    },
+    {
       "path": "magic/magic-system.json",
       "type": "magic"
     },

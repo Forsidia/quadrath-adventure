@@ -1,0 +1,100 @@
+{
+  "id": "character.travellers-of-the-dark.leader",
+  "type": "character",
+  "version": "0.1.0",
+  "title": "The Cult Leader",
+  "role": "Founder and leader of the Travellers of the Dark",
+  "status": "provisional-character-profile",
+  "description": "Founder of the Travellers of the Dark. Highly skilled in water and fire magic, with medium mastery of lightning; protected by a magical cloak and white mouth mask.",
+  "story_page": "/leader",
+  "faction_ref": "faction.travellers-of-the-dark",
+  "appearance": [
+    "Dark hooded cloak that leaves most of the face in shadow",
+    "Prescription glasses",
+    "White mask covering only the mouth, similar to an N95 mask"
+  ],
+  "immunities": [
+    "Poison (white mouth mask)",
+    "Acid (white mouth mask)",
+    "Slashing (magical cloak)"
+  ],
+  "established_profile": {
+    "role": "Founder and leader; master magician; central mystery",
+    "magic": "Has mastered nearly every form of magic to roughly Master level.",
+    "curse": "An ancient curse granted extraordinary magical knowledge at a cost, including an ailment responsible for his eyesight.",
+    "theme": "Knowledge at a cost.",
+    "true_dark_connection": "Unclear by design."
+  },
+  "details_pending": [
+    "Personal history beyond the established curse, cult, and storm details."
+  ],
+  "mechanics_status": "Ability modifiers remain unassigned; the character’s hit points and armor class are set.",
+  "sheet": {
+    "hp": 200,
+    "ac": 12,
+    "modifiers": {
+      "intelligence": 0,
+      "constitution": 0,
+      "dexterity": 0,
+      "persuasion": 0,
+      "charisma": 0
+    }
+  },
+  "speed": {
+    "value": 70,
+    "unit": "ft"
+  },
+  "armor": {
+    "name": "Dark magical cloak",
+    "ac": 12,
+    "effect": "The cloak serves as magical armor."
+  },
+  "resistances": [
+    "Piercing (magical cloak)",
+    "Bludgeoning (magical cloak)"
+  ],
+  "mask_curse": "Removing the mask causes the Leader to take damage. The amount is not yet specified.",
+  "actions": [
+    {
+      "id": "bladiks",
+      "name": "Bladiks",
+      "action_type": "action",
+      "attack_bonus": 6,
+      "damage": {
+        "roll": "4d6",
+        "type": "slashing"
+      },
+      "resolution": {
+        "kind": "attack",
+        "roll": "2d6 + 6",
+        "against": "ac"
+      },
+      "effect": "A special sword enchantment that lets its wielder control nearby liquids and adds power to the sword’s slashing attacks. Other Travellers of the Dark who have sufficient skill can use Bladiks too."
+    }
+  ],
+  "abilities": [
+    {
+      "name": "Invisibility in Darkness",
+      "action_type": "passive",
+      "damage": {
+        "roll": "0",
+        "type": "none"
+      },
+      "effect": "In darkness or partial darkness, no one can see the Leader unless he chooses to be seen. Direct light can reveal him. In total darkness, only the exceptionally perceptive can sense him."
+    },
+    {
+      "name": "Elemental Mastery",
+      "action_type": "passive",
+      "damage": {
+        "roll": "0",
+        "type": "none"
+      },
+      "effect": "High mastery of water and fire; medium mastery of lightning."
+    }
+  ],
+  "elemental_mastery": {
+    "water": "high",
+    "fire": "high",
+    "lightning": "medium"
+  }
+}
