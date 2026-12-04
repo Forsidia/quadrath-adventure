@@ -109,7 +109,7 @@ npm run build
 npm run preview
 ```
 
-The build validates the content bundle, type-checks TypeScript, and creates `dist/`. It does not run the Python tooling. Vercel can use `vercel.json`; Cloudflare Workers uses `wrangler.jsonc`, which serves `dist/` and falls back to the SPA entry point for routes such as `/leader`. No environment variables are required.
+The build validates the content bundle, type-checks TypeScript, and creates `dist/`. It does not run the Python tooling. Vercel can use `vercel.json`; Cloudflare Workers uses `wrangler.jsonc` for SPA fallback, with `public/_redirects` routing `/leader` to the app shell. No environment variables are required.
 
 Screen selection uses a query parameter; Compendium entries use URL fragments. The app is a static site; it does not require a backend or an account service.
 
