@@ -109,9 +109,9 @@ npm run build
 npm run preview
 ```
 
-The build validates the content bundle, type-checks TypeScript, and creates `dist/`. It does not run the Python tooling. Import this repository into Vercel with the repository root as the project directory; `vercel.json` configures the Vite build and output. No environment variables are required.
+The build validates the content bundle, type-checks TypeScript, and creates `dist/`. It does not run the Python tooling. Vercel can use `vercel.json`; Cloudflare Workers uses `wrangler.jsonc`, which serves `dist/` and falls back to the SPA entry point for routes such as `/leader`. No environment variables are required.
 
-Screen selection uses a query parameter; Compendium entries use URL fragments. No SPA path rewrite is required. The app is a static site; it does not require a backend or an account service.
+Screen selection uses a query parameter; Compendium entries use URL fragments. The app is a static site; it does not require a backend or an account service.
 
 ## Contributing
 
